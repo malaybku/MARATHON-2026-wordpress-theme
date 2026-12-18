@@ -1,0 +1,27 @@
+/*
+Theme Name: BMW Marathon Headless
+Theme URI: https://github.com/bankura-morning-walkers/bmw-marathon
+Author: BANKURA MORNING WALKERS GROUP
+Description: Headless WordPress theme for the MARATHON-2026 website. WordPress serves as the data/admin backend only; the public experience is a Next.js frontend consuming the BMW Marathon REST API. This theme provides backend-independent presentation, brand tokens and admin UI integration.
+Version: 1.0.0
+Requires at least: 6.4
+Requires PHP: 8.0
+License: GPL-2.0-or-later
+Text Domain: bmw-marathon
+Tags: full-site-editing, headless, event
+*/
+
+/* The public experience lives in the Next.js frontend. */
+
+body.login {
+	background: #101828;
+}
+body.login #login h1 a {
+	background-image: none;
+	width: auto;
+	height: 64px;
+	text-indent: 0;
+	color: #fff;
+	font-weight: 800;
+	font-size: 20px;
+}

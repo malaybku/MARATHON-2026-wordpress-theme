@@ -1,0 +1,8 @@
+.bmw-title { border-left: 4px solid #e31e24; padding-left: 12px; }
+.bmw-sub { color: #667085; margin-top: -4px; }
+.bmw-card { background: #fff; border: 1px solid #dcdfe5; border-radius: 8px; padding: 4px 16px 16px; margin-top: 12px; }
+.bmw-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+.bmw-stat { background: #fff; border: 1px solid #dcdfe5; border-left: 4px solid #e31e24; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; }
+.bmw-stat-value { font-size: 22px; font-weight: 700; color: #101828; }
+.bmw-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #667085; margin-top: 2px; }
+.bmw-admin textarea.bengali { font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif; }
