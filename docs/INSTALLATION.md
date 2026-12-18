@@ -4,7 +4,7 @@
 
 - WordPress 6.4+, PHP 8.0+ (8.2+ recommended), MySQL 5.7+/MariaDB 10.4+
   - PHP extensions: `mbstring`, `zip` (for the Bengali DOCX form), `gd` (media), `curl`
-- Node.js 20+ and npm for the Next.js frontend
+- Node.js 20+ and npm for the Angular frontend
 - HTTPS in production (required for secure cookies)
 
 ## 2. WordPress backend
@@ -28,7 +28,7 @@
 7. Optional but recommended — in `wp-config.php`:
 
    ```php
-   // Shared secret for the Next.js admin token layer.
+   // Shared secret for the admin API token layer (used by wp-admin endpoints and any custom admin clients).
    define( 'BMW_AUTH_SECRET', 'a-long-random-string-shared-with-the-frontend' );
    ```
 
@@ -45,34 +45,37 @@ Uploaded participant files are stored in `wp-content/uploads/bmw-private/`
 with an `.htaccess` denying direct web access. For extra isolation on nginx
 or shared hosting, protect that directory at the server level too (deny all).
 
-## 3. Next.js frontend
+## 3. Angular frontend
 
 1. From the repository root:
 
    ```bash
    npm install
-   cp .env.example .env.local
    ```
 
-2. Fill `.env.local`:
+2. Point the frontend at WordPress:
 
-   ```
-   NEXT_PUBLIC_WORDPRESS_URL=https://cms.example.com
-   NEXT_PUBLIC_WORDPRESS_API_URL=https://cms.example.com/wp-json/bmw-marathon/v1
-   NEXT_PUBLIC_SITE_URL=https://marathon.example.com
-   WORDPRESS_AUTH_CLIENT_ID=bmw-marathon-frontend
-   WORDPRESS_AUTH_CLIENT_SECRET=<same long random string as BMW_AUTH_SECRET>
+   - `src/environments/environment.ts` — development defaults
+   - `src/environments/environment.prod.ts` — used by `npm run build`
+
+   ```ts
+   export const environment = {
+     production: true,
+     wordpressUrl: 'https://cms.example.com',
+     wordpressApiUrl: '', // defaults to {wordpressUrl}/wp-json/bmw-marathon/v1
+   };
    ```
 
-   Only `NEXT_PUBLIC_*` variables reach the browser. Authentication secrets are
-   used server-side only.
+   Set `wordpressApiUrl` only if the REST namespace lives on a different base
+   than `{wordpressUrl}/wp-json/bmw-marathon/v1`. If both values are empty, the
+   app calls `/wp-json/bmw-marathon/v1` on its own origin (use when WordPress
+   and the frontend are proxied behind the same domain).
 
 3. Run:
 
    ```bash
-   npm run dev      # development
-   npm run build    # production build
-   npm start
+   npm start         # development server (http://localhost:4200)
+   npm run build     # production build in dist/marathon-frontend
    ```
 
 ## 4. CORS
@@ -84,15 +87,14 @@ Public REST calls from the browser need CORS. In
 https://marathon.example.com
 ```
 
-Admin API calls are proxied through the Next.js server
-(`/api/admin/...`), so the session token never reaches the browser.
+Site administration happens in WordPress itself — no admin traffic flows
+through the Angular app.
 
 ## 5. Roles & login
 
-- Admin login page: `/admin/login` on the Next.js site (authenticates against
-  WordPress; httpOnly cookie session).
-- wp-admin remains available at `https://cms.example.com/wp-admin` with the
-  full BMW Marathon menu.
+- Site administration: `https://cms.example.com/wp-admin` with the full
+  **BMW Marathon** menu. Assign users the *Marathon Super Admin*,
+  *Marathon Event Manager* or *Marathon Registration Operator* roles.
 
 ## 6. Email notifications
 
@@ -105,4 +107,4 @@ the plugin emails the participant (receipt link) and the admin.
 - Submit a test registration at `/registration`; you should receive a
   `BMWM26-00001`-style registration ID and a downloadable PDF receipt.
 - Open `/verify/BMWM26-00001` and scan the receipt QR — both must resolve.
-- Log into `/admin/login` and confirm the dashboard statistics load.
+- Log into wp-admin as a marathon-role user and confirm the BMW Marathon dashboard statistics load.

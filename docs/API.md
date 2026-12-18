@@ -1,6 +1,6 @@
 # API Reference — `bmw-marathon/v1`
 
-Base URL: `{NEXT_PUBLIC_WORDPRESS_URL}/wp-json/bmw-marathon/v1`
+Base URL: `{wordpressUrl}/wp-json/bmw-marathon/v1` (see `src/environments/environment.prod.ts`)
 
 All endpoints validate and sanitize input, escape output, return proper HTTP
 status codes and use `WP_Error` bodies (`{ code, message, data.status }`).

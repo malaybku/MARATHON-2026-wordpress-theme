@@ -1,0 +1,331 @@
+@if (result(); as res) {
+  <div class="glass mx-auto max-w-2xl rounded-3xl p-10 text-center">
+    <i-lucide name="party-popper" [size]="56" class="mx-auto text-nature" />
+    <h2 class="mt-4 text-2xl font-extrabold">Registration Submitted!</h2>
+    <p class="mt-2 text-sm text-white/65">
+      Save your Registration ID. Your BIB number will be assigned by the organisers after
+      approval.
+    </p>
+    <p class="mt-6 rounded-2xl bg-white/10 py-4 font-mono text-2xl font-bold tracking-wider">
+      {{ res.registration_id }}
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      @if (res.receipt_url) {
+        <a
+          [href]="res.receipt_url"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center gap-2 rounded-full bg-white/90 px-5 py-2.5 text-sm font-bold text-navy transition hover:bg-white"
+        >
+          <i-lucide name="printer" [size]="16" /> DOWNLOAD RECEIPT
+        </a>
+      }
+      <a
+        [routerLink]="['/verify', res.registration_id]"
+        class="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold transition hover:bg-white/10"
+      >
+        <i-lucide name="shield-check" [size]="16" /> VERIFY REGISTRATION
+      </a>
+    </div>
+  </div>
+} @else {
+  <form (submit)="submit()" [formGroup]="form" class="mx-auto max-w-3xl">
+    <div class="mb-8 flex items-center justify-between">
+      @for (s of steps; track s.title; let i = $index) {
+        <div class="flex flex-1 items-center">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors"
+            [class]="
+              i < step()
+                ? 'bg-nature text-navy'
+                : i === step()
+                  ? 'bg-marathon text-white'
+                  : 'bg-white/10 text-white/50'
+            "
+          >
+            @if (i < step()) {
+              <i-lucide name="check" [size]="16" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </div>
+          @if (i < steps.length - 1) {
+            <div
+              class="mx-2 h-0.5 flex-1 rounded"
+              [class]="i < step() ? 'bg-nature' : 'bg-white/10'"
+            ></div>
+          }
+        </div>
+      }
+    </div>
+    <p class="mb-6 text-center text-sm text-white/60">
+      Step {{ step() + 1 }} of {{ steps.length }} —
+      <span class="font-semibold text-white">{{ steps[step()].title }}</span>
+    </p>
+
+    <div class="glass rounded-3xl p-6 sm:p-8">
+      @switch (step()) {
+        @case (0) {
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="full_name">Full Name *</label>
+              <input formControlName="full_name" id="full_name" type="text" [class]="inputCls" />
+              @if (err('full_name'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="bib_name">Name for BIB (max 20 chars)</label>
+              <input formControlName="bib_name" id="bib_name" type="text" [class]="inputCls" />
+              @if (err('bib_name'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="date_of_birth">Date of Birth *</label>
+              <input formControlName="date_of_birth" id="date_of_birth" type="date" [class]="inputCls" />
+              @if (err('date_of_birth'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+              @if (age() !== null) { <p class="mt-1 text-xs text-nature">Age: {{ age() }} years</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="gender">Gender *</label>
+              <select formControlName="gender" id="gender" [class]="selectCls">
+                <option value="">Select…</option>
+                @for (g of genderOptions; track g) { <option [value]="g">{{ g }}</option> }
+              </select>
+              @if (err('gender'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="blood_group">Blood Group *</label>
+              <select formControlName="blood_group" id="blood_group" [class]="selectCls">
+                <option value="">Select…</option>
+                @for (b of bpOptions; track b) { <option [value]="b">{{ b }}</option> }
+              </select>
+              @if (err('blood_group'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="government_id_number">
+                Government ID Number (Aadhaar / Voter / Passport) *
+              </label>
+              <input formControlName="government_id_number" id="government_id_number" type="text" [class]="inputCls" />
+              @if (err('government_id_number'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div class="sm:col-span-2">
+              <app-file-upload
+                label="Passport-size Photograph *"
+                accept="image/jpeg,image/png"
+                hint="JPG or PNG, max 5 MB, face clearly visible"
+                [error]="photoError()"
+                [(file)]="photo"
+              />
+            </div>
+          </div>
+        }
+        @case (1) {
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="mobile_number">WhatsApp Mobile Number *</label>
+              <input formControlName="mobile_number" id="mobile_number" type="tel" inputmode="numeric" [class]="inputCls" />
+              @if (err('mobile_number'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="email">Email Address *</label>
+              <input formControlName="email" id="email" type="email" [class]="inputCls" />
+              @if (err('email'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="emergency_contact_name">Emergency Contact Name *</label>
+              <input formControlName="emergency_contact_name" id="emergency_contact_name" type="text" [class]="inputCls" />
+              @if (err('emergency_contact_name'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="emergency_relationship">Relationship *</label>
+              <input formControlName="emergency_relationship" id="emergency_relationship" type="text" [class]="inputCls" />
+              @if (err('emergency_relationship'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="emergency_phone">Emergency Phone *</label>
+              <input formControlName="emergency_phone" id="emergency_phone" type="tel" inputmode="numeric" [class]="inputCls" />
+              @if (err('emergency_phone'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="residential_address">Residential Address *</label>
+              <textarea formControlName="residential_address" id="residential_address" rows="3" [class]="inputCls"></textarea>
+              @if (err('residential_address'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="medical_conditions">Medical Conditions (if any)</label>
+              <textarea formControlName="medical_conditions" id="medical_conditions" rows="2" [class]="inputCls"
+                placeholder="Describe any medical condition the organisers should know about"></textarea>
+              @if (err('medical_conditions'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div class="flex flex-wrap gap-6 sm:col-span-2">
+              <label class="flex items-center gap-2 text-sm text-white/80">
+                <input type="checkbox" formControlName="allergy" class="h-4 w-4 accent-marathon" /> Allergy
+              </label>
+              <label class="flex items-center gap-2 text-sm text-white/80">
+                <input type="checkbox" formControlName="asthma" class="h-4 w-4 accent-marathon" /> Asthma
+              </label>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="regular_medication">Regular Medication</label>
+              <input formControlName="regular_medication" id="regular_medication" type="text" [class]="inputCls" />
+            </div>
+          </div>
+        }
+        @case (2) {
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="race_category_id">Race Category *</label>
+              <select formControlName="race_category_id" id="race_category_id" [class]="selectCls">
+                <option value="">Select…</option>
+                @for (c of categories(); track c.id) {
+                  @if (c.is_active) {
+                    <option [value]="c.id">{{ c.name }} ({{ c.distance_km }} km) — ₹{{ c.fee }}</option>
+                  }
+                }
+              </select>
+              @if (err('race_category_id'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+              @if (selectedCategory(); as cat) {
+                <p class="mt-1 text-xs text-white/50">
+                  {{ cat.min_age }}{{ cat.max_age ? '–' + cat.max_age : '+' }} years · Fee ₹{{ cat.fee }}
+                </p>
+              }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="t_shirt_size">T-shirt Size *</label>
+              <select formControlName="t_shirt_size" id="t_shirt_size" [class]="selectCls">
+                <option value="">Select…</option>
+                @for (s of tshirtSizes(); track s) { <option [value]="s">{{ s }}</option> }
+              </select>
+              @if (err('t_shirt_size'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="estimated_finish_time">Estimated Finish Time</label>
+              <input formControlName="estimated_finish_time" id="estimated_finish_time" type="text" placeholder="e.g. 1:45:00" [class]="inputCls" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="previous_timing_link">Previous Timing Link</label>
+              <input formControlName="previous_timing_link" id="previous_timing_link" type="url" placeholder="https://…" [class]="inputCls" />
+              @if (err('previous_timing_link'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-sm font-medium text-white/85" for="running_club">School / Running Club / Organization</label>
+              <input formControlName="running_club" id="running_club" type="text" [class]="inputCls" />
+            </div>
+          </div>
+        }
+        @case (3) {
+          <div class="space-y-6">
+            <div class="rounded-2xl bg-white/5 p-5 text-sm leading-relaxed text-white/75">
+              <p class="bengali font-semibold text-white">ঘোষণা:</p>
+              <p class="bengali mt-2">{{ declarationBn() }}</p>
+              <p class="mt-3 text-xs text-white/50">
+                I declare that I am participating voluntarily, I am medically fit to run, and I waive
+                any liability claims against the organisers, volunteers and BANKURA MORNING WALKERS
+                GROUP for incidents arising during the event.
+              </p>
+            </div>
+            <div class="space-y-3">
+              <label class="flex items-start gap-3 text-sm text-white/80">
+                <input type="checkbox" formControlName="health_declaration" class="mt-0.5 h-4 w-4 accent-marathon" />
+                I declare that I am physically fit and healthy to participate in this marathon. *
+              </label>
+              @if (err('health_declaration'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+              <label class="flex items-start gap-3 text-sm text-white/80">
+                <input type="checkbox" formControlName="declaration_accepted" class="mt-0.5 h-4 w-4 accent-marathon" />
+                I accept the liability waiver and the event rules. *
+              </label>
+              @if (err('declaration_accepted'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+            </div>
+            <app-signature-pad label="Participant Signature *" [(value)]="signature" />
+
+            @if (isMinor()) {
+              <div class="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-5">
+                <p class="text-sm font-bold text-amber-300">
+                  Minor Consent (Mandatory — participant is under 18)
+                </p>
+                <p class="bengali mt-2 text-sm leading-relaxed text-amber-100/80">
+                  {{ guardianConsentBn() }}
+                </p>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1.5 block text-sm font-medium text-white/85">Guardian Full Name *</label>
+                    <input formControlName="guardian_name" type="text" [class]="inputCls" />
+                    @if (err('guardian_name'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-sm font-medium text-white/85">Guardian Relationship *</label>
+                    <input formControlName="guardian_relationship" type="text" placeholder="Father / Mother / Guardian" [class]="inputCls" />
+                    @if (err('guardian_relationship'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-sm font-medium text-white/85">Guardian Mobile *</label>
+                    <input formControlName="guardian_mobile" type="tel" inputmode="numeric" [class]="inputCls" />
+                    @if (err('guardian_mobile'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-sm font-medium text-white/85">Guardian Government ID *</label>
+                    <input formControlName="guardian_id_number" type="text" [class]="inputCls" />
+                    @if (err('guardian_id_number'); as e) { <p class="mt-1.5 text-xs text-marathon-light">{{ e }}</p> }
+                  </div>
+                  <label class="flex items-center gap-2 text-sm text-white/80 sm:col-span-2">
+                    <input type="checkbox" formControlName="guardian_presence" class="h-4 w-4 accent-marathon" />
+                    Guardian will be present on event day
+                  </label>
+                  <div class="sm:col-span-2">
+                    <app-file-upload
+                      label="Age Proof Upload *"
+                      accept="image/jpeg,image/png,application/pdf"
+                      hint="Birth certificate / school ID"
+                      [(file)]="ageProof"
+                    />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <app-file-upload
+                      label="Guardian ID Upload *"
+                      accept="image/jpeg,image/png,application/pdf"
+                      [(file)]="guardianId"
+                    />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <app-signature-pad label="Guardian Signature *" [(value)]="guardianSignature" />
+                  </div>
+                </div>
+                @if (minorDocError(); as e) { <p class="mt-3 text-xs text-marathon-light">{{ e }}</p> }
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    @if (serverError(); as e) {
+      <p class="mt-4 rounded-xl bg-marathon/15 px-4 py-3 text-sm text-marathon-light">{{ e }}</p>
+    }
+
+    <div class="mt-8 flex items-center justify-between">
+      <button
+        type="button"
+        (click)="back()"
+        [disabled]="step() === 0"
+        class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white/70 transition hover:text-white disabled:opacity-40"
+      >
+        <i-lucide name="chevron-left" [size]="16" /> Back
+      </button>
+      @if (step() < steps.length - 1) {
+        <button
+          type="button"
+          (click)="next()"
+          class="inline-flex items-center gap-1.5 rounded-full bg-marathon px-6 py-2.5 text-sm font-bold transition hover:bg-marathon-dark"
+        >
+          Continue <i-lucide name="chevron-right" [size]="16" />
+        </button>
+      } @else {
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="inline-flex items-center gap-2 rounded-full bg-marathon px-6 py-2.5 text-sm font-bold shadow-glow-red transition hover:bg-marathon-dark disabled:opacity-60"
+        >
+          {{ submitting() ? 'Submitting…' : 'SUBMIT REGISTRATION' }}
+        </button>
+      }
+    </div>
+  </form>
+}

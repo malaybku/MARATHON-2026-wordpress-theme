@@ -3,9 +3,9 @@
 ## Architecture
 
 ```
-Visitor ──► Next.js (frontend + server proxy)  ──► WordPress REST API ──► MySQL
-                        │
-                        └── httpOnly cookie session; admin token never client-side
+Visitor ──► Angular static app (CDN / static host)  ──► WordPress REST API ──► MySQL
+                                                            │
+                                                            └── wp-admin: full site administration
 ```
 
 ## 1. WordPress hosting
@@ -29,45 +29,54 @@ Visitor ──► Next.js (frontend + server proxy)  ──► WordPress REST AP
 6. WordPress object cache (Redis) recommended; public REST reads are
    cache-friendly (they are revalidated by the frontend with 60–300 s TTLs).
 
-## 2. Next.js hosting
+## 2. Angular frontend hosting
 
-Any Node host (Vercel, Railway, Fly.io, a VPS behind nginx).
+The Angular build output is fully static — host `dist/marathon-frontend/browser`
+on any static host or CDN (Netlify, Vercel, Cloudflare Pages, GitHub Pages, or
+nginx/Apache on a VPS).
 
 ```bash
 npm ci
-npm run build
-npm start        # PORT=3000
+npm run build       # output: dist/marathon-frontend/browser
 ```
 
-Environment (production):
+Set the WordPress location in `src/environments/environment.prod.ts` before
+building:
 
+```ts
+export const environment = {
+  production: true,
+  wordpressUrl: 'https://cms.example.com',
+  wordpressApiUrl: '',
+};
 ```
-NEXT_PUBLIC_WORDPRESS_URL=https://cms.example.com
-NEXT_PUBLIC_WORDPRESS_API_URL=https://cms.example.com/wp-json/bmw-marathon/v1
-NEXT_PUBLIC_SITE_URL=https://marathon.example.com
-WORDPRESS_AUTH_CLIENT_ID=bmw-marathon-frontend
-WORDPRESS_AUTH_CLIENT_SECRET=<BMW_AUTH_SECRET value>
-```
 
-Node server notes:
+Static hosting notes:
 
-- Set `NODE_ENV=production` (cookies get `Secure` automatically).
-- Behind a proxy, forward `X-Forwarded-Proto` so `https` is detected.
+- **SPA fallback is required** so deep links like `/registration` or
+  `/verify/BMWM26-00001` resolve to `index.html`:
+  - nginx: `location / { try_files $uri $uri/ /index.html; }`
+  - Apache: enable `mod_rewrite` with a fallback rule to `index.html`
+  - Netlify/Vercel/Cloudflare Pages: set the SPA rewrite
+    (`/* → /index.html`, status 200)
+- Serve over HTTPS; the browser calls WordPress directly, so the WordPress
+  CORS allow-list must contain the frontend origin.
+- Optional: proxy `/wp-json` to WordPress on the same origin and leave
+  `wordpressUrl` empty to avoid CORS entirely.
 
 ## 3. Route map & OSRM
 
 The route page fetches road-following geometry from the public OSRM demo
 server (`router.project-osrm.org`). For production reliability, self-host
 OSRM with the West Bengal extract and point the frontend at it by changing the
-fetch URL in `src/components/route-map/route-view.tsx`. Until a verified
+fetch URL in `src/app/pages/route-page/route-page.ts`. Until a verified
 route is confirmed, the UI shows the **provisional route** badge (toggle it
 off in Event Settings once coordinates are verified).
 
 ## 4. CI checks
 
 ```bash
-npm run lint
-npm run build
+npx ng build
 find wordpress -name "*.php" -exec php -l {} \;
 ```
 
@@ -79,7 +88,7 @@ find wordpress -name "*.php" -exec php -l {} \;
 - [ ] Race categories, fees and age limits reviewed
 - [ ] Registration window (open/close) set
 - [ ] SMTP configured; test mail received
-- [ ] HTTPS enforced on both domains; CORS allow-list contains the frontend origin
+- [ ] HTTPS enforced; CORS allow-list contains the frontend origin (or /wp-json proxied same-origin)
 - [ ] `bmw-private` directory unreachable over HTTP
 - [ ] Test registration → receipt → QR verify → admin approve → BIB assignment
 - [ ] Backup cron in place (database + private documents)
