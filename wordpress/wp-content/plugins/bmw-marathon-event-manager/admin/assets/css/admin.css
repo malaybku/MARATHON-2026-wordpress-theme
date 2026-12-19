@@ -1,8 +1,366 @@
-.bmw-title { border-left: 4px solid #e31e24; padding-left: 12px; }
-.bmw-sub { color: #667085; margin-top: -4px; }
-.bmw-card { background: #fff; border: 1px solid #dcdfe5; border-radius: 8px; padding: 4px 16px 16px; margin-top: 12px; }
-.bmw-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
-.bmw-stat { background: #fff; border: 1px solid #dcdfe5; border-left: 4px solid #e31e24; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; }
-.bmw-stat-value { font-size: 22px; font-weight: 700; color: #101828; }
-.bmw-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #667085; margin-top: 2px; }
-.bmw-admin textarea.bengali { font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif; }
+/**
+ * BMW Marathon — Bootstrap-based admin theme.
+ * Loaded after bootstrap.min.css; only affects bmw-marathon screens.
+ */
+
+/* Keep wp-admin chrome stable while Bootstrap is active on our screens. */
+body.wp-admin {
+	background: #f0f0f1;
+	color: #3c434a;
+	margin: 0;
+	font-size: 13px;
+}
+body.wp-admin #wpcontent {
+	padding-left: 0;
+}
+.bmw-ui {
+	color: #1d2327;
+	--bs-body-font-size: 0.875rem;
+}
+
+/* Brand palette */
+.bmw-ui {
+	--bmw-marathon: #e31e24;
+	--bmw-marathon-dark: #b5120f;
+	--bmw-nature: #62c52b;
+	--bmw-nature-dark: #47991c;
+	--bmw-royal: #182eab;
+	--bmw-navy: #101828;
+	--bmw-amber: #f59e0b;
+}
+
+/* Hero band */
+.bmw-hero {
+	position: relative;
+	overflow: hidden;
+	margin-top: 12px;
+	padding: 22px 24px;
+	border-radius: 14px;
+	color: #fff;
+	background:
+		radial-gradient(ellipse at 85% -20%, rgba(227, 30, 36, 0.45), transparent 55%),
+		radial-gradient(ellipse at 0% 130%, rgba(24, 46, 171, 0.55), transparent 60%),
+		linear-gradient(120deg, #101828 0%, #1c2942 100%);
+	box-shadow: 0 10px 30px -12px rgba(16, 24, 40, 0.55);
+}
+.bmw-hero-accent {
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 4px;
+	background: linear-gradient(90deg, #e31e24 0%, #e31e24 45%, #62c52b 55%, #62c52b 100%);
+}
+.bmw-hero-title {
+	margin: 0;
+	color: #fff;
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: 0.01em;
+}
+.bmw-hero-sub {
+	margin: 4px 0 0;
+	color: rgba(255, 255, 255, 0.72);
+	font-size: 13px;
+}
+.bmw-hero-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 46px;
+	height: 46px;
+	flex: 0 0 46px;
+	border-radius: 12px;
+	font-size: 22px;
+	color: #fff;
+	background: rgba(227, 30, 36, 0.25);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.bmw-hero-brand {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.65);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 999px;
+	padding: 6px 14px;
+}
+.bmw-chip {
+	display: inline-block;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	color: #fff;
+	background: linear-gradient(90deg, #e31e24, #ff5a52);
+	border-radius: 999px;
+	padding: 3px 10px;
+	transform: translateY(-2px);
+}
+.bmw-body {
+	margin-top: 16px;
+}
+
+/* Cards */
+.bmw-card {
+	border: 1px solid #e2e5ea;
+	border-radius: 12px;
+	margin-bottom: 4px;
+}
+.bmw-card .card-header {
+	border-bottom: 1px solid #eceef2;
+	border-radius: 12px 12px 0 0 !important;
+	padding: 12px 16px;
+	font-size: 14px;
+}
+.bmw-card-icon {
+	color: var(--bmw-marathon);
+	font-size: 16px;
+}
+
+/* Stat cards */
+.bmw-stat {
+	border: 1px solid #e2e5ea;
+	border-radius: 12px;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.bmw-stat:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 12px 24px -14px rgba(16, 24, 40, 0.35) !important;
+}
+.bmw-stat-value {
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 1.1;
+	color: #101828;
+}
+.bmw-stat-label {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.07em;
+	color: #667085;
+}
+.bmw-stat-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	flex: 0 0 44px;
+	border-radius: 12px;
+	font-size: 20px;
+}
+.bmw-stat-icon-marathon { color: #e31e24; background: rgba(227, 30, 36, 0.12); }
+.bmw-stat-icon-nature   { color: #47991c; background: rgba(98, 197, 43, 0.14); }
+.bmw-stat-icon-royal    { color: #182eab; background: rgba(24, 46, 171, 0.12); }
+.bmw-stat-icon-amber    { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+
+/* Tables */
+.bmw-thead th {
+	background: #f8f9fb;
+	color: #475467;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	border-bottom: 1px solid #e2e5ea !important;
+	white-space: nowrap;
+	padding: 10px 12px;
+}
+.bmw-ui .table > :not(caption) > * > * {
+	padding: 10px 12px;
+}
+.bmw-code {
+	background: #f1f3f7;
+	border: 1px solid #e2e5ea;
+	border-radius: 6px;
+	padding: 2px 7px;
+	font-size: 11px;
+	color: #182eab;
+}
+.bmw-code-lg {
+	font-size: 13px;
+	padding: 5px 10px;
+}
+.bmw-badge {
+	font-size: 11px;
+	font-weight: 600;
+	padding: 4px 10px;
+}
+.text-bg-royal {
+	color: #fff !important;
+	background-color: #182eab !important;
+}
+.bmw-td-icon {
+	color: #98a2b3;
+}
+.bmw-icon-yes {
+	color: #47991c;
+}
+.bmw-distance {
+	font-weight: 800;
+	font-size: 16px;
+	color: #e31e24;
+}
+.bmw-thumb {
+	height: 48px;
+	width: auto;
+	border-radius: 8px;
+	border: 1px solid #e2e5ea;
+	object-fit: cover;
+}
+.bmw-revenue {
+	color: #47991c;
+	font-size: 15px;
+}
+
+/* Buttons */
+.bmw-btn-primary {
+	background: linear-gradient(90deg, #e31e24, #c8171c);
+	border: 1px solid #b5120f;
+	color: #fff;
+	font-weight: 600;
+	border-radius: 8px;
+	box-shadow: 0 6px 14px -6px rgba(227, 30, 36, 0.55);
+}
+.bmw-btn-primary:hover,
+.bmw-btn-primary:focus {
+	background: linear-gradient(90deg, #c8171c, #a91116);
+	color: #fff;
+}
+.bmw-btn-outline {
+	border: 1px solid #d0d5dd;
+	background: #fff;
+	color: #344054;
+	font-weight: 600;
+	border-radius: 8px;
+}
+.bmw-btn-outline:hover,
+.bmw-btn-outline:focus {
+	border-color: #98a2b3;
+	background: #f8f9fb;
+	color: #101828;
+}
+.bmw-btn-approve {
+	background: rgba(98, 197, 43, 0.14);
+	border: 1px solid rgba(98, 197, 43, 0.5);
+	color: #3d7a15;
+	font-weight: 600;
+	border-radius: 8px;
+}
+.bmw-btn-approve:hover {
+	background: var(--bmw-nature);
+	border-color: var(--bmw-nature-dark);
+	color: #fff;
+}
+.bmw-btn-reject {
+	background: rgba(227, 30, 36, 0.1);
+	border: 1px solid rgba(227, 30, 36, 0.4);
+	color: #b5120f;
+	font-weight: 600;
+	border-radius: 8px;
+}
+.bmw-btn-reject:hover {
+	background: var(--bmw-marathon);
+	border-color: var(--bmw-marathon-dark);
+	color: #fff;
+}
+
+/* Forms */
+.bmw-ui .form-control,
+.bmw-ui .form-select {
+	border-radius: 8px;
+	border-color: #d0d5dd;
+}
+.bmw-ui .form-control:focus,
+.bmw-ui .form-select:focus {
+	border-color: #e31e24;
+	box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.12);
+}
+.bmw-ui .form-check-input:checked {
+	background-color: var(--bmw-marathon);
+	border-color: var(--bmw-marathon);
+}
+.bmw-ui .form-check-input:checked:focus {
+	box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.12);
+}
+.bmw-ui .form-label {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #475467;
+	margin-bottom: 4px;
+}
+.bmw-new-row td {
+	background: #fbfcfe;
+	border-top: 2px dashed #d0d5dd;
+}
+
+/* Progress (reports) */
+.bmw-progress {
+	height: 8px;
+	border-radius: 999px;
+	background: #eef0f4;
+}
+.bmw-progress-bar {
+	background: linear-gradient(90deg, #e31e24, #ff5a52);
+	border-radius: 999px;
+}
+
+/* Pagination */
+ul.bmw-pagination {
+	gap: 4px;
+}
+ul.bmw-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 34px;
+	height: 34px;
+	padding: 0 10px;
+	border: 1px solid #d0d5dd;
+	border-radius: 8px;
+	background: #fff;
+	color: #344054;
+	font-weight: 600;
+	text-decoration: none;
+}
+ul.bmw-pagination .page-numbers.current {
+	background: var(--bmw-marathon);
+	border-color: var(--bmw-marathon-dark);
+	color: #fff;
+}
+ul.bmw-pagination a.page-numbers:hover {
+	background: #f8f9fb;
+	border-color: #98a2b3;
+	color: #101828;
+}
+
+/* Notices */
+.bmw-notice {
+	border-radius: 10px;
+	border-left-width: 4px;
+	margin: 12px 0 0;
+}
+
+/* Footer */
+.bmw-footer {
+	margin-top: 20px;
+	padding-bottom: 16px;
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #98a2b3;
+}
+.bmw-footer-heart {
+	color: var(--bmw-marathon);
+	font-size: 9px;
+	margin-right: 4px;
+}
+
+/* Bengali text areas */
+.bmw-ui textarea.bengali,
+.bmw-ui .bengali {
+	font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif;
+	line-height: 1.9;
+}
